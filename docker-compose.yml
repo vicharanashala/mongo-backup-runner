@@ -1,0 +1,10 @@
+services:
+  mongo-backup-runner:
+    build: .
+    image: annam-mongo-backup-runner:local
+    env_file: .env
+    volumes:
+      - ./backups:/backups
+    # No restart policy / no ports: this is invoked on-demand by cron via
+    # `docker compose run --rm mongo-backup-runner`, not left running.
+    restart: "no"
