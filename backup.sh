@@ -119,6 +119,9 @@ else
   UPLOAD_ID=$(cat /proc/sys/kernel/random/uuid)
   RESPONSE_BODY="$BACKUP_DIR/last_upload_response.json"
 
+  # -T streams the file from disk; --data-binary @file would buffer all 4.8GB+
+  # in memory and fail outright on large archives.
+  CURL_RC=0
   HTTP_CODE=$(curl -sS -o "$RESPONSE_BODY" -w '%{http_code}' \
     -X POST "$ZOHO_UPLOAD_DOMAIN/workdrive-api/v1/stream/upload" \
     -H "Authorization: Zoho-oauthtoken $ACCESS_TOKEN" \
@@ -127,7 +130,12 @@ else
     -H "upload-id: $UPLOAD_ID" \
     -H "x-streammode: 1" \
     -H "Content-Type: application/octet-stream" \
-    --data-binary "@$ARCHIVE")
+    -T "$ARCHIVE" 2>>"$LOG") || CURL_RC=$?
+
+  if [ "$CURL_RC" -ne 0 ]; then
+    log "ERROR: curl failed during stream upload (curl exit $CURL_RC)"
+    exit 4
+  fi
 
   if [ "$HTTP_CODE" = "200" ]; then
     log "Upload OK (stream endpoint)"
