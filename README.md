@@ -86,7 +86,7 @@ Add to crontab (example: 03:00 IST = 21:30 UTC daily):
 | `ZOHO_MAIL_REFRESH_TOKEN` | Refresh token scoped with `ZohoMail.messages.CREATE` (optional — omit to disable email notifications) |
 | `ZOHO_MAIL_ACCOUNT_ID` | Numeric Zoho Mail account ID the email is sent from |
 | `ALERT_EMAIL_FROM` | Sender address (must belong to the authenticated Zoho Mail account) |
-| `ALERT_EMAIL_TO` | Recipient address for success/failure notifications |
+| `ALERT_EMAIL_TO` | Recipient addresses for success/failure notifications, comma-separated |
 
 ## Backblaze B2 setup
 
