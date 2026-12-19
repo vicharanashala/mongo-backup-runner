@@ -7,6 +7,7 @@ set -euo pipefail
 : "${B2_KEY_ID:?B2_KEY_ID not set}"
 : "${B2_APPLICATION_KEY:?B2_APPLICATION_KEY not set}"
 : "${B2_BUCKET:?B2_BUCKET not set}"
+: "${B2_ENDPOINT:?B2_ENDPOINT not set}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
 
 BACKUP_DIR=/backups
@@ -91,10 +92,14 @@ fi
 log "Uploading $ARCHIVE to B2 bucket $B2_BUCKET"
 # rclone splits large files into parts and retries failed ones. Credentials go
 # through the environment so they don't appear in the process list.
-if RCLONE_CONFIG_B2_TYPE=b2 \
-   RCLONE_CONFIG_B2_ACCOUNT="$B2_KEY_ID" \
-   RCLONE_CONFIG_B2_KEY="$B2_APPLICATION_KEY" \
-   rclone copyto "$ARCHIVE" "b2:$B2_BUCKET/$ARCHIVE_NAME" 2>>"$LOG"; then
+# B2's S3-compatible API is used because the Debian rclone package is too old to
+# sign in to the native B2 API with keys created by the current B2 CLI.
+if RCLONE_CONFIG_B2_TYPE=s3 \
+   RCLONE_CONFIG_B2_PROVIDER=Other \
+   RCLONE_CONFIG_B2_ENDPOINT="$B2_ENDPOINT" \
+   RCLONE_CONFIG_B2_ACCESS_KEY_ID="$B2_KEY_ID" \
+   RCLONE_CONFIG_B2_SECRET_ACCESS_KEY="$B2_APPLICATION_KEY" \
+   rclone copyto --s3-no-check-bucket "$ARCHIVE" "b2:$B2_BUCKET/$ARCHIVE_NAME" 2>>"$LOG"; then
   log "Upload OK"
 else
   log "ERROR: upload to B2 failed (see rclone messages in $LOG)"

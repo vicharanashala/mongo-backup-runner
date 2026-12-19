@@ -77,6 +77,7 @@ Add to crontab (example: 03:00 IST = 21:30 UTC daily):
 | `B2_KEY_ID` | Application key ID |
 | `B2_APPLICATION_KEY` | Application key secret |
 | `B2_BUCKET` | Destination bucket name |
+| `B2_ENDPOINT` | S3 endpoint shown on the bucket page |
 | `RETENTION_DAYS` | Days to keep local archives before pruning (default: `14`) |
 | `ZOHO_ACCOUNTS_DOMAIN` | Zoho accounts domain, e.g. `https://accounts.zoho.in` (email only) |
 | `ZOHO_CLIENT_ID` | Zoho Self Client ID (email only) |
@@ -120,7 +121,7 @@ Sent via Zoho Mail's HTTPS REST API, not SMTP — DigitalOcean (and most cloud p
 
 ## Upload path
 
-`rclone copyto` uploads the archive. Large files are split into parts, and failed parts are retried.
+`rclone copyto` uploads the archive through B2's S3-compatible API. Large files are split into parts, and failed parts are retried.
 
 ## Limitations
 
